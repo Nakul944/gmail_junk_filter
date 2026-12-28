@@ -1,0 +1,9 @@
+{
+  "blacklisted_domains": [],
+  "whitelisted_domains": [],
+  "junk_keywords": ["claim your reward", "free money", "limited time offer"],
+  "thresholds": {
+    "high": 90,
+    "medium": 70
+  }
+}
