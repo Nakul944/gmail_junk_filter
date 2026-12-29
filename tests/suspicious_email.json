@@ -1,0 +1,33 @@
+{
+  "id": "test-suspicious-001",
+  "threadId": "test-thread-001",
+  "labelIds": ["INBOX"],
+  "sizeEstimate": 1200,
+  "headers": {
+    "from": "Security Team <account-alert@example-security.com>",
+    "subject": "URGENT: Verify Your Account Immediately",
+    "authentication-results": "spf=fail; dkim=fail; dmarc=fail"
+  },
+  "html": "<html><body><h2>Urgent Account Warning</h2><p>Dear Customer,</p><p>We detected unusual activity on your account. Your account will be suspended within 24 hours unless you verify your account immediately.</p><p>Click here to confirm your identity and avoid permanent suspension:</p><a href=\"https://example-security.com/verify-account\">Verify Your Account</a><p>Failure to act may result in restricted access.</p></body></html>",
+  "text": "URGENT: Verify Your Account Immediately\n\nDear Customer,\n\nWe detected unusual activity on your account. Your account will be suspended within 24 hours unless you verify your account immediately.\n\nClick here to confirm your identity and avoid permanent suspension:\nhttps://example-security.com/verify-account\n\nFailure to act may result in restricted access.",
+  "textAsHtml": "<p>URGENT: Verify Your Account Immediately</p><p>Dear Customer,</p><p>We detected unusual activity on your account. Your account will be suspended within 24 hours unless you verify your account immediately.</p><p>Click here to confirm your identity and avoid permanent suspension:</p><p>https://example-security.com/verify-account</p><p>Failure to act may result in restricted access.</p>",
+  "subject": "URGENT: Verify Your Account Immediately",
+  "date": "Mon, 29 Dec 2026 10:00:00 +0530",
+  "to": {
+    "value": [
+      {
+        "address": "recipient@example.com",
+        "name": "Test Recipient"
+      }
+    ]
+  },
+  "from": {
+    "value": [
+      {
+        "address": "security@example-security.com",
+        "name": "Security Team"
+      }
+    ]
+  },
+  "messageId": "<test-suspicious-001@example.com>"
+}
