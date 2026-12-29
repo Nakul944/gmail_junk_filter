@@ -1,3 +1,16 @@
+"""
+Component	        Responsibility
+config.json	        Confirmed blacklist/whitelist and static rules
+reputation.json	    Domain-level metrics and reputation scores
+rules.py	        Detect suspicious signals
+classifier.py	    Classify individual emails
+review.py	        Collect owner decisions and update reputation
+
+"""
+
+
+
+
 import os
 import secrets
 
