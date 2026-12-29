@@ -1,0 +1,23 @@
+# Account verification and credential theft indicators
+
+verify your account immediately
+your account will be suspended
+your account has been compromised
+confirm your password
+update your login credentials
+unusual sign in attempt
+suspicious activity detected
+
+# Payment and personal information requests
+
+confirm your banking details
+verify your credit card
+update your payment information
+your payment has been declined
+confirm your identity immediately
+
+# Suspicious link instructions
+
+click here to restore your account
+click the link to avoid suspension
+your account requires immediate attention

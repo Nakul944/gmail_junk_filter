@@ -1,0 +1,11 @@
+{
+  "snapchat.com": {
+    "default_category": "suspicious",
+    "routes": {
+      "otp": "temporary",
+      "login_alert": "security",
+      "promotional": "suspicious",
+      "memories": "junk"
+    }
+  }
+}

@@ -16,8 +16,13 @@ import secrets
 
 from fastapi import Header, Depends
 from fastapi import FastAPI, HTTPException
+
+
 from email_parser import parse_email
+from rules import evaluate_rules
+
 from dotenv import load_dotenv
+
 
 
 load_dotenv()
@@ -52,13 +57,19 @@ app = FastAPI()
 async def process_email(email_data: dict):
 
     try:
+         # Step 1: Parse the incoming n8n email
         parsed_email = parse_email(email_data)
 
+        # Step 2: Pass the parsed email to the rules engine
+        rule_result = evaluate_rules(parsed_email)
+
+        # Step 3: Return both outputs to n8n
         return {
             "status": "success",
-            "email": parsed_email
+            "email": parsed_email,
+            "classification": rule_result
         }
-
+        
     except ValueError as error:
         raise HTTPException(
             status_code=400,

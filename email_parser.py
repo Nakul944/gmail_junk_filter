@@ -84,7 +84,7 @@ def parse_email(n8n_json):
     ]
 
     simplified_email = SimplifiedEmail(
-        n8n_json.get("id"),
+        n8n_json.get("messageId"),
         n8n_json.get("threadId"),
         sender,
         recipient,

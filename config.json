@@ -8,7 +8,7 @@
     "sender_name": "keywords/junk_sender_name.txt"
   },
 
-  "special_sender_rules": "keywords/sspecial_sender_rules.json",
+  "special_sender_rules": "keywords/special_sender_rules.json",
 
   "academic_spam_indicators": {
     "file": "keywords/academic_spam.txt"
