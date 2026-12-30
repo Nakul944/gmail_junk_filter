@@ -20,6 +20,7 @@ from fastapi import FastAPI, HTTPException
 
 from email_parser import parse_email
 from rules import evaluate_rules
+from classifier import classifier
 
 from dotenv import load_dotenv
 
@@ -62,12 +63,15 @@ async def process_email(email_data: dict):
 
         # Step 2: Pass the parsed email to the rules engine
         rule_result = evaluate_rules(parsed_email)
+        
+        # Step 3: Pass the rule result to classifier
+        classification_result = classifier(rule_result)
 
         # Step 3: Return both outputs to n8n
         return {
             "status": "success",
             "email": parsed_email,
-            "classification": rule_result
+            "classification": classification_result
         }
         
     except ValueError as error:

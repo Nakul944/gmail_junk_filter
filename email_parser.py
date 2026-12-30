@@ -33,9 +33,10 @@ from the output we get from n8n gmail trigger node...
 
 class SimplifiedEmail:
 
-    def __init__(self, msg_id, th_id, sender, recipient,
+    def __init__(self, gmail_id, msg_id, th_id, sender, recipient,
                  sub, date, b_txt, b_html, headers, labels):
 
+        self.gmail_id = gmail_id
         self.msg_id = msg_id
         self.th_id = th_id
         self.sender = sender
@@ -49,6 +50,7 @@ class SimplifiedEmail:
 
     def sim_email(self):
         return {
+            "gmail_id" : self.gmail_id,
             "message_id": self.msg_id,
             "thread_id": self.th_id,
             "sender": self.sender,
@@ -84,6 +86,7 @@ def parse_email(n8n_json):
     ]
 
     simplified_email = SimplifiedEmail(
+        n8n_json.get("id"),
         n8n_json.get("messageId"),
         n8n_json.get("threadId"),
         sender,

@@ -136,6 +136,7 @@ class ApplyingRules:
     headers = self.email.get("headers", {})
     senders = self.email.get("sender", [])
     msg_id = self.email.get("message_id", "")
+    gmail_id = self.email.get("gmail_id", "")
     
     
     # for sender - two types --> 1. Special senders, 2. Normal Senders
@@ -214,35 +215,18 @@ class ApplyingRules:
       "phishing" : bool(phishing)
     }
     
-    # assigning category 
-    category = ""
-    
-    if score <= 24:
-      category = "normal"
-    elif score > 25 and score <= 49:
-      category =  "suspicious"
-    elif score > 50 and score <= 74:
-      category = "highly suspicious"
-    else:
-      category = "junk"
-    
-    
-    # need owner review ? 
-    requires_review = score >= 25
-    
+     
     return{
+      "gmail_id" : gmail_id,
       "message_id" : msg_id,
-      "category" : category,
-      "score" : min(score, 100),
       "matched_rules" : matched_rules,
-      "indicators" : indicators,
-      "requires_review" : requires_review
+      "indicators" : indicators
     }
 
 
 def evaluate_rules(parsed_email):
-    apply_rules = ApplyingRules(parsed_email)
-    return apply_rules.split_email()
+  apply_rules = ApplyingRules(parsed_email)
+  return apply_rules.split_email()
   
     
     
