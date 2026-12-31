@@ -45,15 +45,24 @@ def _extract_addresses(address_data):
         return []
 
     return [
-        {"name": item.get("name"), "email": item.get("address")}
+        {
+            "name": item.get("name"),
+            "email": item.get("address"),
+        }
         for item in values
         if isinstance(item, dict)
     ]
 
 
 def parse_email(n8n_json):
+    if not isinstance(n8n_json, dict):
+        raise ValueError("Email payload must be a JSON object")
+
     sender = _extract_addresses(n8n_json.get("from"))
     recipient = _extract_addresses(n8n_json.get("to"))
+
+    headers = n8n_json.get("headers")
+    labels = n8n_json.get("labelIds")
 
     simplified_email = SimplifiedEmail(
         n8n_json.get("id"),
@@ -61,12 +70,12 @@ def parse_email(n8n_json):
         n8n_json.get("threadId"),
         sender,
         recipient,
-        n8n_json.get("subject"),
+        n8n_json.get("subject") or "",
         n8n_json.get("date"),
-        n8n_json.get("text"),
-        n8n_json.get("html"),
-        n8n_json.get("headers") or {},
-        n8n_json.get("labelIds") or [],
+        n8n_json.get("text") or "",
+        n8n_json.get("html") or "",
+        headers if isinstance(headers, dict) else {},
+        labels if isinstance(labels, list) else [],
     )
 
     return simplified_email.sim_email()
