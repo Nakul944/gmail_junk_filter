@@ -21,7 +21,7 @@ def calc_score(rules_dict):
     
     
     
-    if indicators.get("junk_sender"):
+    if indicators.get("is_junk_sender"):
         score += 25
     
     if indicators.get("junk_body"):

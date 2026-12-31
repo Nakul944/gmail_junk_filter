@@ -206,13 +206,13 @@ class ApplyingRules:
       name = sender.get("name", "")
       email_address = sender.get("email", "")
       
-      self.is_sender_in_reputation_json(email_address)
+      # self.is_sender_in_reputation_json(email_address)
       
       special_sender = self.check_special_senders(email_address, special_sender_json)
       
       if len(special_sender) == 0 :
         # check if it is a junk sender
-        is_junk_sender = self.check_sender(name, junk_sender_file)
+        is_junk_sender = self.check_sender(name)
         if is_junk_sender:
           junk_sender_list.append(name)
       
