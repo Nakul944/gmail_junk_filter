@@ -1,72 +1,43 @@
 """
-takes input from rules.py
-calculate score and assigns them category
-
-indicators = {
-      "is_special_sender" : is_special_sender,
-      "junk_body" : bool(body_matches),
-      "junk_subject" : bool(subject_matches),
-      "academic_spam" : bool(academic_spam),
-      "financial_scam" : bool(financial_scam),
-      "phishing" : bool(phishing)
-    }
-
+Calculate a risk score from rule indicators and assign an email category.
 """
 
 
 def calc_score(rules_dict):
-    
     indicators = rules_dict.get("indicators", {})
     score = 0
-    
-    
-    
-    if indicators.get("is_junk_sender"):
-        score += 25
-    
-    if indicators.get("junk_body"):
-        score += 20
-    
-    if indicators.get("junk_subject"):
-        score += 15
-    
-    if indicators.get("academic_spam"):
-        score += 15
-    
-    if indicators.get("financial_scam"):
-        score += 25
-    
-    if indicators.get("phishing"):
-        score += 30
-    
-    return score
-    
+
+    score_weights = {
+        "is_junk_sender": 25,
+        "junk_body": 20,
+        "junk_subject": 15,
+        "academic_spam": 15,
+        "financial_scam": 25,
+        "phishing": 30,
+    }
+
+    for indicator, weight in score_weights.items():
+        if indicators.get(indicator):
+            score += weight
+
+    return min(score, 100)
 
 
 def classifier(rules_dict):
-    
     score = calc_score(rules_dict)
-    
-    category = ""
-    
-    if score <= 24:
-      category = "normal"
-    elif score >= 25 and score <= 49:
-      category =  "suspicious"
-    elif score >= 50 and score <= 74:
-      category = "highly suspicious"
+
+    if score < 25:
+        category = "normal"
+    elif score < 50:
+        category = "suspicious"
+    elif score < 75:
+        category = "highly suspicious"
     else:
-      category = "junk"
-    
-    # need owner review ? 
-    requires_review = score >= 25
-    
+        category = "junk"
+
     classified_dict = rules_dict.copy()
-    
     classified_dict["category"] = category
-    
-    classified_dict["score"] = min(score, 100)
-    
-    classified_dict["requires_review"] = requires_review
-    
+    classified_dict["score"] = score
+    classified_dict["requires_review"] = score >= 25
+
     return classified_dict
