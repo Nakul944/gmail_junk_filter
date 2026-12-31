@@ -5,8 +5,8 @@ The rules engine detects suspicious sender names, subjects, and body content.
 It returns matched rules and boolean indicators for the classifier.
 """
 
-from pathlib import Path
 import json
+from pathlib import Path
 
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -28,19 +28,19 @@ class ApplyingRules:
 
     def check_sender(self, name):
         """Return True when a sender name contains a configured junk keyword."""
-        sender_name = (name or "").lower()
+        sender_name = name.strip().lower() if isinstance(name, str) else ""
 
         if not sender_name:
             return False
 
         with open(junk_sender_file, "r", encoding="utf-8") as file:
             for line in file:
-                junk_sender_name = line.strip().lower()
+                keyword = line.strip().lower()
 
-                if not junk_sender_name or junk_sender_name.startswith("#"):
+                if not keyword or keyword.startswith("#"):
                     continue
 
-                if junk_sender_name in sender_name:
+                if keyword in sender_name:
                     return True
 
         return False
@@ -48,7 +48,7 @@ class ApplyingRules:
     def check_keywords(self, text, keyword_file):
         """Return all configured keywords found in the supplied text."""
         matches = []
-        text = (text or "").lower()
+        text = text.lower() if isinstance(text, str) else ""
 
         with open(keyword_file, "r", encoding="utf-8") as file:
             for line in file:
@@ -63,26 +63,30 @@ class ApplyingRules:
         return matches
 
     def check_special_senders(self, email_address, json_file):
-        if not email_address or "@" not in email_address:
+        """Return a configured special-sender domain when the address matches."""
+        if not isinstance(email_address, str) or "@" not in email_address:
             return ""
 
-        domain = email_address.rsplit("@", 1)[-1].lower()
+        domain = email_address.rsplit("@", 1)[-1].strip().lower()
+        if not domain:
+            return ""
 
-        for key in json_file:
-            key = key.lower()
+        for configured_domain in json_file:
+            configured_domain = configured_domain.lower()
 
-            if domain == key or domain.endswith("." + key):
-                return key
+            if domain == configured_domain or domain.endswith("." + configured_domain):
+                return configured_domain
 
         return ""
 
     def split_email(self):
-        subject = self.email.get("subject", "")
-        body_text = self.email.get("body_text", "")
+        subject = self.email.get("subject") or ""
+        body_text = self.email.get("body_text") or ""
         senders = self.email.get("sender") or []
         msg_id = self.email.get("message_id", "")
         gmail_id = self.email.get("gmail_id", "")
 
+        # Use OR-style accumulation: a later non-match must never clear a match.
         is_junk_sender = False
         special_sender_list = []
         junk_sender_list = []
@@ -94,19 +98,18 @@ class ApplyingRules:
             if not isinstance(sender, dict):
                 continue
 
-            name = sender.get("name", "")
-            email_address = sender.get("email", "")
+            name = sender.get("name") or ""
+            email_address = sender.get("email") or ""
 
             special_sender = self.check_special_senders(
                 email_address, special_sender_json
             )
 
             if special_sender:
-                special_sender_list.append(special_sender)
+                if special_sender not in special_sender_list:
+                    special_sender_list.append(special_sender)
                 continue
 
-            # Do not overwrite a previous match with False.
-            # A single matching sender is enough to flag the email.
             if self.check_sender(name):
                 is_junk_sender = True
                 if name not in junk_sender_list:
