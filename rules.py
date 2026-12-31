@@ -83,11 +83,62 @@ financial_scams_file = ROOT_DIR / "keywords" / "financial_scams.txt"
 academic_spam_file = ROOT_DIR / "keywords" / "academic_spam.txt"
 phishing_file = ROOT_DIR / "keywords" / "phishing.txt"
 special_rules_file = ROOT_DIR / "keywords" / "special_sender_rules.json"
+reputation_file = ROOT_DIR / "reputation.json"
+
 
 class ApplyingRules:
   
   def __init__(self, email_json):
     self.email = email_json
+  
+  
+  # def is_sender_in_reputation_json(self, email_address):
+    
+  #   is_present = False
+    
+  #   with open(reputation_file, "r") as file:
+  #     reputation_data = json.load(file)
+    
+  #   if "@" not in email_address:
+  #     return ""
+    
+  #   domain = email_address.rsplit("@", 1)[-1].lower()
+    
+  #   for key in reputation_data:
+
+  #       key = key.lower()
+
+  #       if domain == key or domain.endswith("." + key):
+  #         is_present = True
+    
+  #   if not is_present:
+      
+  #     new_sender = {}
+      
+  #     with open(reputation_file, "w") as file:
+  #       json.dumps()
+          
+      
+  
+  
+  def check_sender(self, name):
+    
+    with open (junk_sender_file, "r", encoding="utf-8") as file:
+      
+      for line in file:
+        
+        junk_sender_name = line.strip().lower()
+        
+        if not junk_sender_name or junk_sender_name.startswith("#"):
+          continue
+        
+        if junk_sender_name in (name or "").lower():
+          return True
+      
+      return False
+          
+    
+    
   
   
   def check_keywords(self, text, keyword_file):
@@ -141,8 +192,11 @@ class ApplyingRules:
     
     # for sender - two types --> 1. Special senders, 2. Normal Senders
     # incoming senders are in the form of list of dictionaries --> check email_parser.py
+    
+    is_junk_sender = False
+    
     special_sender_list = []
-    normal_sender_list = []
+    junk_sender_list = []
     with open(special_rules_file, "r", encoding="utf-8") as file:
       special_sender_json = json.load(file)
     
@@ -152,15 +206,20 @@ class ApplyingRules:
       name = sender.get("name", "")
       email_address = sender.get("email", "")
       
+      self.is_sender_in_reputation_json(email_address)
+      
       special_sender = self.check_special_senders(email_address, special_sender_json)
       
       if len(special_sender) == 0 :
-        normal_sender_list.append(name)
+        # check if it is a junk sender
+        is_junk_sender = self.check_sender(name, junk_sender_file)
+        if is_junk_sender:
+          junk_sender_list.append(name)
+      
       else:
         special_sender_list.append(special_sender)
     
     is_special_sender = bool(special_sender_list)
-    
     
     # junk_subject 
     subject_matches = self.check_keywords(subject, junk_subject_file)
@@ -181,15 +240,15 @@ class ApplyingRules:
     if is_special_sender:
       matched_rules["special_sender"] = special_sender_list
     
-    if normal_sender_list:
-      matched_rules["sender"] = normal_sender_list
+    if is_junk_sender:
+      matched_rules["junk_sender"] = junk_sender_list
     
     if subject_matches:
       matched_rules["junk_subject"] = subject_matches
       score += 15
     
     if body_matches:
-      matched_rules["junk"] = body_matches
+      matched_rules["junk_content"] = body_matches
       score += 20
     
     if academic_spam:
@@ -208,6 +267,7 @@ class ApplyingRules:
     # defining indicators structure 
     indicators = {
       "is_special_sender" : is_special_sender,
+      "is_junk_sender" : is_junk_sender,
       "junk_body" : bool(body_matches),
       "junk_subject" : bool(subject_matches),
       "academic_spam" : bool(academic_spam),

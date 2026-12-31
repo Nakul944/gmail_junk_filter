@@ -20,6 +20,10 @@ def calc_score(rules_dict):
     score = 0
     
     
+    
+    if indicators.get("junk_sender"):
+        score += 25
+    
     if indicators.get("junk_body"):
         score += 20
     
@@ -57,7 +61,7 @@ def classifier(rules_dict):
     # need owner review ? 
     requires_review = score >= 25
     
-    classified_dict = rules_dict
+    classified_dict = rules_dict.copy()
     
     classified_dict["category"] = category
     
